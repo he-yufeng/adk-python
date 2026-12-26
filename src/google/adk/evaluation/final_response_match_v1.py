@@ -139,6 +139,11 @@ def _is_word_char(char: str) -> bool:
   # so they must not form or extend tokens on their own.
   if _is_variation_selector(char):
     return False
+  # Newer Unified Ideograph extensions are unassigned in the Unicode tables of
+  # older supported Pythons, where isalnum() is false for them. The block
+  # ranges above keep them tokenized consistently across runtimes.
+  if _is_cjk(char):
+    return True
   # Combining marks (e.g. Thai vowel signs, Devanagari matras) are not
   # alphanumeric on their own but must stay attached to their base character.
   return char.isalnum() or unicodedata.category(char).startswith("M")
